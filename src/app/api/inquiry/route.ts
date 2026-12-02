@@ -199,7 +199,19 @@ export async function POST(request: Request) {
     });
 
     return Response.json({ ok: true });
-  } catch {
+  } catch (error) {
+    const details =
+      error instanceof Error
+        ? {
+            name: error.name,
+            message: error.message,
+            code: "code" in error ? error.code : undefined,
+            command: "command" in error ? error.command : undefined,
+            responseCode: "responseCode" in error ? error.responseCode : undefined,
+          }
+        : { message: String(error) };
+
+    console.error("[api/inquiry] Failed to process inquiry:", details);
     return Response.json({ error: "Unable to send inquiry right now. Please try again." }, { status: 500 });
   }
 }
